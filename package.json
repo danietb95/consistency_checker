@@ -1,0 +1,20 @@
+{
+  "name": "zapp-bot-consistency-checker",
+  "version": "1.0.0",
+  "description": "Detecta inconsistencias entre lo que dice el bot y lo que responde el backend (/quote, /payment_link).",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "node src/cli/main.ts data/conversaciones.json",
+    "check:json": "node src/cli/main.ts data/conversaciones.json --format json",
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}
