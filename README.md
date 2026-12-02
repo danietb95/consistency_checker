@@ -93,7 +93,7 @@ Endpoints que reconoce: `/user_status`, `/quote` (respuesta OK o `{"error": ...}
 4. Compara contra el campo correspondiente de `/quote`, con una tolerancia de redondeo igual a medio dígito del último decimal mostrado (`7.65` es válido para `7.6512`).
 5. Formatos `1,234.56` y `1.234,56`. Si un separador es ambiguo (`1.500`), prueba las dos lecturas, para evitar falsos positivos.
 
-## Limitaciones conocidas (y por qué está bien así)
+## Limitaciones conocidas 
 
 - Es heurístico, basado en palabras clave: un mensaje con una redacción muy distinta podría quedar sin etiqueta. En ese caso, los montos con símbolo de moneda se validan contra *cualquier* valor del backend (`UNBACKED_VALUE`, P2), así que no pasan sin revisión.
 - La solución de fondo es que el bot **no redacte montos en texto libre** y los renderice desde la respuesta de `/quote`. Este script es la red de seguridad mientras tanto, y también sirve como monitor sobre conversaciones reales en producción.
