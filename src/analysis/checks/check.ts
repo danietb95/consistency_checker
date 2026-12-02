@@ -5,7 +5,7 @@
  *
  * Para agregar una verificación nueva se crea una clase que implemente una de
  * estas interfaces y se registra en default-checks.ts: no se modifica el
- * orquestador (Open/Closed).
+ * orquestador.
  */
 import type { ConversationContext } from "../conversation-context.ts";
 import type { BotMessage } from "../bot-message.ts";

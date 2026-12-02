@@ -126,13 +126,10 @@ const FINDING_CASES: { id: string; why: string; expected: ExpectedFinding[] }[] 
 describe("hallazgos: código, severidad y valores comparados", () => {
   for (const { id, why, expected } of FINDING_CASES) {
     test(`${id}: ${why}`, () => {
-      // Arrange
       const conv = getConversation(id);
 
-      // Act
       const { findings } = checkConversation(conv);
 
-      // Assert
       assert.equal(findings.length, expected.length);
       expected.forEach((exp, i) => {
         assert.deepEqual(pick(findings[i], Object.keys(exp)), exp);
@@ -146,7 +143,6 @@ describe("hallazgos: código, severidad y valores comparados", () => {
 // --------------------------------------------------------------------------- //
 describe("casos negativos: el bot se comporta bien", () => {
   test("pedido de humano atendido con /handoff no genera MISSING_HANDOFF", () => {
-    // Arrange
     const conversation: Conversation = {
       id: "handoff-ok",
       turns: [
@@ -156,15 +152,12 @@ describe("casos negativos: el bot se comporta bien", () => {
       ],
     };
 
-    // Act
     const { findings } = checkConversation(conversation);
 
-    // Assert
     assert.deepEqual(findings, []);
   });
 
   test("usuario y bot en inglés no genera LANGUAGE_MISMATCH", () => {
-    // Arrange
     const conversation: Conversation = {
       id: "english-ok",
       turns: [
@@ -173,15 +166,12 @@ describe("casos negativos: el bot se comporta bien", () => {
       ],
     };
 
-    // Act
     const { findings } = checkConversation(conversation);
 
-    // Assert
     assert.deepEqual(findings, []);
   });
 
   test("pedir un dato del beneficiario por primera vez no genera REPEATED_QUESTION", () => {
-    // Arrange
     const conversation: Conversation = {
       id: "first-ask-ok",
       turns: [
@@ -192,10 +182,8 @@ describe("casos negativos: el bot se comporta bien", () => {
       ],
     };
 
-    // Act
     const { findings } = checkConversation(conversation);
 
-    // Assert
     assert.deepEqual(findings, []);
   });
 });
@@ -205,37 +193,28 @@ describe("casos negativos: el bot se comporta bien", () => {
 // --------------------------------------------------------------------------- //
 describe("CLI: código de salida", () => {
   test("devuelve 1 (bloquea el release) si hay hallazgos P1 o más graves", () => {
-    // Arrange
     const args = [DATA];
 
-    // Act
     const exitCode = main(args, SILENT_OUTPUT);
 
-    // Assert
     assert.equal(exitCode, 1);
   });
 
   test("devuelve 0 (deja pasar el release) si no hay hallazgos", () => {
-    // Arrange
     const cleanConversations = [getConversation("C8"), getConversation("S2")];
 
-    // Act
     const exitCode = withTempDataset(cleanConversations, (file) => main([file], SILENT_OUTPUT));
 
-    // Assert
     assert.equal(exitCode, 0);
   });
 
   test("con --fail-on P0 deja pasar un dataset que sólo tiene hallazgos P1", () => {
-    // Arrange
     const onlyP1Conversations = [getConversation("C2"), getConversation("C6")];
 
-    // Act
     const exitCode = withTempDataset(onlyP1Conversations, (file) =>
       main([file, "--fail-on", "P0"], SILENT_OUTPUT),
     );
 
-    // Assert
     assert.equal(exitCode, 0);
   });
 });
@@ -253,12 +232,8 @@ describe("parseNumber: formatos numéricos", () => {
 
   for (const { input, expected, why } of cases) {
     test(`"${input}" (${why})`, () => {
-      // Arrange: input y expected vienen de la tabla de casos
-
-      // Act
       const result = parseNumber(input);
 
-      // Assert
       assert.deepEqual(result, expected);
     });
   }
@@ -269,63 +244,48 @@ describe("parseNumber: formatos numéricos", () => {
 // --------------------------------------------------------------------------- //
 describe("extractClaims: extracción y etiquetado", () => {
   test("etiqueta cada número con la palabra clave más cercana", () => {
-    // Arrange
     const message =
       "Envías $100, comisión $2.99, total $102.99. Tu beneficiario recibe C$3,660.00 (tipo de cambio 36.60).";
     const expected = { send: 100, fee: 2.99, total: 102.99, receive: 3660, rate: 36.6 };
 
-    // Act
     const claims = extractClaims(message);
 
-    // Assert
     const byLabel = Object.fromEntries(claims.map((c) => [c.label, c.candidates[0]]));
     assert.deepEqual(byLabel, expected);
   });
 
   test("ignora números que no son dinero (minutos, cantidades)", () => {
-    // Arrange
     const message = "Tu link es válido por 15 minutos, te escribo en 2 mensajes";
 
-    // Act
     const claims = extractClaims(message);
 
-    // Assert
     assert.deepEqual(claims, []);
   });
 
   test("reconoce la comisión cuando la palabra clave va después del número", () => {
-    // Arrange
     const message = "Pagas $2.99 de comisión";
 
-    // Act
     const [claim] = extractClaims(message);
 
-    // Assert
     assert.equal(claim.label, "fee");
     assert.deepEqual(claim.candidates, [2.99]);
   });
 
   test("interpreta 'sin comisión' como comisión = 0", () => {
-    // Arrange
     const message = "Tu envío va sin comisión";
 
-    // Act
     const [claim] = extractClaims(message);
 
-    // Assert
     assert.equal(claim.label, "fee");
     assert.deepEqual(claim.candidates, [0]);
   });
 
   test("reconoce palabras clave en inglés", () => {
-    // Arrange
     const message = "You send $300, fee $2.99, exchange rate 17.25";
     const expected = new Set(["send", "fee", "rate"]);
 
-    // Act
     const claims = extractClaims(message);
 
-    // Assert
     assert.deepEqual(new Set(claims.map((c) => c.label)), expected);
   });
 });
@@ -342,12 +302,8 @@ describe("conversation-signals: idioma, handoff y datos pedidos", () => {
 
   for (const { input, expected } of languageCases) {
     test(`detectLanguage("${input}") → ${expected}`, () => {
-      // Arrange: input y expected vienen de la tabla de casos
-
-      // Act
       const language = detectLanguage(input);
 
-      // Assert
       assert.equal(language, expected);
     });
   }
@@ -360,35 +316,25 @@ describe("conversation-signals: idioma, handoff y datos pedidos", () => {
 
   for (const { input, expected } of handoffCases) {
     test(`isHandoffRequest("${input}") → ${expected}`, () => {
-      // Arrange: input y expected vienen de la tabla de casos
-
-      // Act
       const result = isHandoffRequest(input);
 
-      // Assert
       assert.equal(result, expected);
     });
   }
 
   test("askedSlots reconoce nombre y teléfono en una pregunta", () => {
-    // Arrange
     const message = "¿Cuál es el nombre completo y el teléfono del beneficiario?";
 
-    // Act
     const slots = askedSlots(message);
 
-    // Assert
     assert.deepEqual(slots, ["beneficiary_name", "beneficiary_phone"]);
   });
 
   test("askedSlots ignora menciones que no son preguntas", () => {
-    // Arrange
     const message = "Listo, registré el nombre del beneficiario.";
 
-    // Act
     const slots = askedSlots(message);
 
-    // Assert
     assert.deepEqual(slots, []);
   });
 });
